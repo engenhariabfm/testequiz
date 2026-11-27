@@ -327,7 +327,7 @@ F.perguntas.duvida = {
 };
 const GRADE = ['renda_casal', 'renda_ind'];
 const ROTULOS = { restricao: 'Seu CPF', estado_civil: 'Sobre você', compoe_renda: 'Sobre você', renda_casal: 'Renda', renda_ind: 'Renda',
-  tipo_renda_casal: 'Renda', tipo_renda_ind: 'Renda', fgts_casal: 'FGTS', fgts_ind: 'FGTS', filhos_casal: 'Família', filhos_ind: 'Família', entrada: 'Quase lá', como_conheceu: 'Quase lá', onde_mora: 'Sobre você', duvida: 'Para finalizar' };
+  tipo_renda_casal: 'Renda', tipo_renda_ind: 'Renda', fgts_casal: 'FGTS', fgts_ind: 'FGTS', filhos_casal: 'Família', filhos_ind: 'Família', entrada: 'Quase lá', como_conheceu: 'Quase lá', onde_mora: 'Sua região', duvida: 'Para finalizar' };
 
 const $ = s => document.querySelector(s);
 const telas = {}; document.querySelectorAll('.tela').forEach(t => telas[t.dataset.tela] = t);
@@ -360,18 +360,18 @@ function proximo(id) {
   const casal = r.estado_civil === 'casado' && r.compoe_renda === 'sim';
   const suf = casal ? '_casal' : '_ind';
   switch (id) {
-    case 'cpf': return { prox: 'restricao' };
+    case 'cpf': return { prox: 'onde_mora' };
     case 'restricao': return { fb: 'cpf', depois: 'estado_civil' };
     case 'estado_civil': return r.estado_civil === 'casado' ? { prox: 'compoe_renda' } : { fb: 'solteiro', depois: 'renda_ind' };
     case 'compoe_renda':
-      if (r.compoe_renda === 'sem_renda') return { prox: 'onde_mora' };
+      if (r.compoe_renda === 'sem_renda') return { prox: 'como_conheceu' };
       return r.compoe_renda === 'sim' ? { fb: 'casado_sim', depois: 'renda_casal' } : { fb: 'casado_nao', depois: 'renda_ind' };
     case 'renda_casal': case 'renda_ind': return { fb: F.respostas.renda ? 'renda' : null, depois: 'tipo_renda' + suf };
     case 'tipo_renda_casal': case 'tipo_renda_ind': return { fb: r[id], depois: r[id] === 'informal' ? 'filhos' + suf : 'fgts' + suf };
     case 'fgts_casal': case 'fgts_ind': return { fb: 'fgts_' + r[id], depois: 'filhos' + suf };
     case 'filhos_casal': case 'filhos_ind': return { fb: 'filhos_' + r[id], depois: 'entrada' };
-    case 'entrada': return { fb: 'entrada_' + r.entrada, depois: 'onde_mora' };
-    case 'onde_mora': return { prox: 'como_conheceu' };
+    case 'entrada': return { fb: 'entrada_' + r.entrada, depois: 'como_conheceu' };
+    case 'onde_mora': return { prox: 'restricao' };
     case 'como_conheceu': return { prox: 'duvida' };
     case 'duvida': return { prox: 'final' };
   }
@@ -563,7 +563,7 @@ $('#fcpf').addEventListener('submit', async e => {
   if (!j) return;
   if (j.campo) { erroCampo(j.campo, j.erro); return; }
   S.token = j.token;
-  vai('restricao');
+  vai('onde_mora');
 });
 ['nome', 'cpf', 'email', 'whatsapp'].forEach(c => $('#' + c).addEventListener('input', () => erroCampo(c, '')));
 $('#consentimento').addEventListener('change', () => erroCampo('consentimento', ''));
