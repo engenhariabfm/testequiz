@@ -90,6 +90,13 @@ h1 em{font-style:italic;color:var(--y);display:block}
 .campo input::placeholder{color:rgba(255,255,255,.35)}
 .campo input:focus{border-color:var(--or)}
 .campo.erro input{border-color:var(--red)}
+.campo textarea{width:100%;min-height:130px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.38);color:#fff;font:inherit;font-size:17px;line-height:1.45;padding:14px 16px;outline:none;resize:vertical;transition:border-color .2s}
+.campo textarea::placeholder{color:rgba(255,255,255,.35)}
+.campo textarea:focus{border-color:var(--or)}
+.campo.erro textarea{border-color:var(--red)}
+.campo .dica{color:rgba(255,255,255,.5);font-size:14px;margin-top:7px}
+.pular{display:block;margin:16px auto 0;font-size:15px;color:var(--mut)}
+.hide{display:none!important}
 .campo .msg{display:none;color:var(--red);font-size:14px;margin-top:6px}
 .campo.erro .msg{display:block}
 .check{grid-column:span 2;display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mut);line-height:1.45;margin:4px 0 0;cursor:pointer}
@@ -229,6 +236,25 @@ footer{text-align:center;color:rgba(255,255,255,.45);font-size:12.5px;padding-to
       <div class="erro-geral" id="erro-q"></div>
     </section>
 
+    <!-- PERGUNTA ABERTA -->
+    <section class="tela" data-tela="texto">
+      <span class="rot" id="t-rot"></span>
+      <h2 class="pergunta" id="t-pergunta"></h2>
+      <p class="intro" id="t-titulo"></p>
+      <form id="ft" class="form" novalidate autocomplete="off">
+        <div class="campo" data-c="texto">
+          <label for="t-campo" id="t-label"></label>
+          <div id="t-box"></div>
+          <div class="dica" id="t-dica"></div>
+          <div class="msg"></div>
+        </div>
+      </form>
+      <div class="erro-geral" id="erro-t"></div>
+      <button class="btn" type="submit" form="ft" id="t-btn"><span id="t-btn-txt">Continuar</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="link pular" type="button" id="t-pular">Não tenho dúvidas, pular</button>
+    </section>
+
     <!-- RESPOSTA -->
     <section class="tela fb" data-tela="resposta">
       <span class="rot" id="r-rot">Pra você saber</span>
@@ -264,7 +290,7 @@ footer{text-align:center;color:rgba(255,255,255,.45);font-size:12.5px;padding-to
 </div>
 
 <script>
-const F = {"abertura": {"kicker": "QUIZ DA BAND FM", "titulo": "Rumo à casa própria", "texto": ["Para começar, seja muito bem-vindo(a) ao <b>QUIZ DA BAND FM!</b>", "Você está participando porque demonstrou interesse em conquistar sua casa própria e chegou a hora de conhecer um pouco mais sobre essa oportunidade!", "Com parcelas a partir de <b>R$ 16 por dia</b>, queremos saber: será que você está preparado(a) para dar esse próximo passo?"], "botao": "Vamos começar?"}, "cpf": {"titulo": "Antes de começar, precisamos de algumas informações para entender melhor o seu momento.", "pergunta": "Conta pra gente quem é você", "consentimento": "Autorizo a consulta do meu CPF em birôs de crédito (como Serasa) e o uso das minhas respostas para análise de financiamento imobiliário e contato da equipe, conforme a LGPD."}, "resposta_cpf": {"sem_restricao": {"titulo": "Tudo certo!", "texto": "Hmmm… você já está quase dando mais um passo rumo à sua casa própria. Temos um bom começo! Agora imagine conquistar uma casa em uma localização estratégica, na Zona Oeste de Vitória da Conquista. Vamos descobrir mais?"}, "com_restricao": {"titulo": "Hmmm… vamos lá!", "texto": "Encontramos um pontinho que precisamos entender melhor. Mas calma, ainda temos muito para descobrir! Enquanto você conhece essa oportunidade, também pode começar a se organizar para realizar o sonho da casa própria. Vamos continuar?"}, "pendente": {"titulo": "Recebemos seus dados!", "texto": "Agora queremos conhecer um pouco mais sobre você e o seu momento. Imagine conquistar uma casa em uma localização estratégica, na Zona Oeste de Vitória da Conquista. Vamos continuar?"}}, "perguntas": {"estado_civil": {"titulo": "Para começar a conhecer melhor sua realidade, conta pra gente:", "pergunta": "Você é casado(a) ou solteiro(a)?", "opcoes": [{"v": "casado", "l": "Casado(a)"}, {"v": "solteiro", "l": "Solteiro(a)"}]}, "compoe_renda": {"titulo": "Sobre a renda da família", "pergunta": "Você pretende juntar sua renda com a do seu esposo ou da sua esposa para conquistar a casa própria?", "opcoes": [{"v": "sim", "l": "Sim, vamos juntar nossas rendas!"}, {"v": "nao", "l": "Não, pretendo utilizar apenas a minha renda."}, {"v": "sem_renda", "l": "Não temos renda."}]}, "renda_casal": {"titulo": "Que legal! Quando duas pessoas sonham juntas, a conquista pode ficar ainda mais perto.", "pergunta": "Qual é a renda total de vocês dois juntos?", "opcoes": [{"v": "Até R$ 2.000", "l": "Até R$ 2.000"}, {"v": "R$ 2.000,01 a R$ 2.500", "l": "De R$ 2.000,01 a R$ 2.500"}, {"v": "R$ 2.500,01 a R$ 3.000", "l": "De R$ 2.500,01 a R$ 3.000"}, {"v": "R$ 3.000,01 a R$ 4.000", "l": "De R$ 3.000,01 a R$ 4.000"}, {"v": "R$ 4.000,01 a R$ 5.000", "l": "De R$ 4.000,01 a R$ 5.000"}, {"v": "R$ 5.000,01 a R$ 6.000", "l": "De R$ 5.000,01 a R$ 6.000"}, {"v": "R$ 6.000,01 a R$ 8.000", "l": "De R$ 6.000,01 a R$ 8.000"}, {"v": "Acima de R$ 8.000", "l": "Acima de R$ 8.000"}]}, "tipo_renda_casal": {"titulo": "Agora queremos entender como vocês recebem essa renda.", "pergunta": "Qual opção representa melhor a realidade do casal?", "opcoes": [{"v": "formal", "l": "Formal", "d": "Os dois possuem renda comprovada, como carteira assinada ou outra forma de comprovação formal."}, {"v": "informal", "l": "Informal", "d": "A renda dos dois vem de trabalhos autônomos ou atividades sem vínculo formal."}, {"v": "mista", "l": "Mista", "d": "Um possui renda formal e o outro trabalha de forma autônoma ou informal."}]}, "fgts_casal": {"titulo": "Sobre o FGTS", "pergunta": "Você ou seu companheiro(a) possui saldo no FGTS que possa ser utilizado na compra do imóvel?", "opcoes": [{"v": "sim", "l": "Sim, temos FGTS."}, {"v": "nao", "l": "Não temos FGTS."}]}, "filhos_casal": {"titulo": "Agora uma perguntinha sobre sua família:", "pergunta": "Vocês têm filhos menores de 18 anos?", "opcoes": [{"v": "sim", "l": "Sim."}, {"v": "nao", "l": "Não."}]}, "renda_ind": {"titulo": "E você, que está nessa jornada por conta própria…", "pergunta": "Qual é a sua renda mensal atualmente?", "opcoes": [{"v": "Até R$ 1.621", "l": "Até R$ 1.621"}, {"v": "R$ 1.621,01 a R$ 2.000", "l": "De R$ 1.621,01 a R$ 2.000"}, {"v": "R$ 2.000,01 a R$ 2.500", "l": "De R$ 2.000,01 a R$ 2.500"}, {"v": "R$ 2.500,01 a R$ 3.000", "l": "De R$ 2.500,01 a R$ 3.000"}, {"v": "R$ 3.000,01 a R$ 4.000", "l": "De R$ 3.000,01 a R$ 4.000"}, {"v": "R$ 4.000,01 a R$ 5.000", "l": "De R$ 4.000,01 a R$ 5.000"}, {"v": "Acima de R$ 5.000", "l": "Acima de R$ 5.000"}]}, "tipo_renda_ind": {"titulo": "Para entendermos melhor sua situação profissional:", "pergunta": "Como você recebe sua renda?", "opcoes": [{"v": "formal", "l": "Formal", "d": "Trabalho com carteira assinada ou tenho outra renda formal."}, {"v": "informal", "l": "Informal", "d": "Trabalho por conta própria, sou autônomo(a) ou não tenho vínculo formal."}, {"v": "mista", "l": "Mista", "d": "Tenho uma renda formal e também uma renda extra informal."}]}, "fgts_ind": {"titulo": "Sobre o FGTS", "pergunta": "Você possui saldo no FGTS que possa ajudar na conquista da sua casa própria?", "opcoes": [{"v": "sim", "l": "Sim, tenho FGTS."}, {"v": "nao", "l": "Não tenho FGTS."}]}, "filhos_ind": {"titulo": "Sobre a sua família", "pergunta": "Você tem filhos menores de 18 anos?", "opcoes": [{"v": "sim", "l": "Sim."}, {"v": "nao", "l": "Não."}]}, "entrada": {"titulo": "E para finalizar, queremos saber mais uma coisinha:", "pergunta": "Você tem algum valor guardado ou disponível para dar de entrada na sua casa própria?", "opcoes": [{"v": "sim", "l": "Sim, tenho um valor disponível."}, {"v": "nao", "l": "Ainda não tenho, mas quero conhecer as possibilidades."}]}}, "respostas": {"casado_sim": "Sonho compartilhado é ainda mais especial! E sabe o que pode deixar essa conquista ainda melhor? Você poderá encontrar opções de casas com <b>2 ou 3 quartos</b> para escolher a que combina com sua família.", "casado_nao": "Tudo bem! Cada conquista tem seu próprio caminho. E por falar em espaço, essa oportunidade conta com opções de casas de <b>2 ou 3 quartos!</b>", "solteiro": "Quem disse que precisa esperar para conquistar seu próprio cantinho? Essa oportunidade conta com casas de <b>2 ou 3 quartos</b>, para você escolher o espaço ideal para começar uma nova fase!", "renda": "Agora vem uma informação que você precisa conhecer: imagine conquistar sua casa própria com <b>parcelas a partir de R$ 460!</b> Já pensou em trocar o aluguel por um lugar para chamar de seu?", "formal": "Ótimo! Sua renda formal pode ajudar na comprovação necessária para a análise do financiamento. E temos mais uma novidade: existe possibilidade de <b>entrada zero</b>, conforme as condições de enquadramento!", "informal": "Trabalha por conta própria? Então vamos entender suas possibilidades! A análise pode considerar diferentes formas de comprovação de renda. E tem mais: o empreendimento conta com casas de <b>2 ou 3 quartos!</b>", "mista": "Que bom! Ter diferentes fontes de renda pode ajudar a compor sua capacidade financeira, desde que sejam aceitas na análise. Agora imagine tudo isso em uma casa <b>pertinho de tudo</b> que você precisa!", "fgts_sim": "Olha só! Seu FGTS pode ser um aliado nessa conquista, conforme as regras de utilização. E você ainda pode aproveitar uma oportunidade com possibilidade de <b>entrada zero</b>, dependendo do seu enquadramento!", "fgts_nao": "Não ter FGTS não significa que você precisa desistir do sonho! Existem outras possibilidades de financiamento. Inclusive, essa oportunidade pode contar com <b>entrada zero</b>, conforme as condições disponíveis!", "filhos_sim": "Então você vai gostar de conhecer essa parte! O empreendimento conta com <b>parquinho infantil, brinquedoteca e duas piscinas.</b> Um espaço pensado para aproveitar bons momentos em família!", "filhos_nao": "E se você gosta de aproveitar o tempo livre, olha só o que espera por você: <b>duas piscinas, quadra esportiva, espaço pet e cozinha compartilhada.</b> Tem espaço para curtir do seu jeito!", "entrada_sim": "Que ótimo! Você já tem um valor reservado para começar essa conquista. E sabe o que pode deixar tudo ainda mais interessante? Existe a possibilidade de <b>entrada zero</b>, de acordo com as condições de financiamento!", "entrada_nao": "Então preste bastante atenção nessa oportunidade! Você pode encontrar condições com possibilidade de <b>entrada zero</b>. É uma chance de conhecer caminhos para conquistar sua casa própria mesmo sem ter um valor guardado para começar!"}, "final": {"titulo": "Parabéns! Você chegou até aqui!", "texto1": "Agora que já conhecemos um pouquinho mais sobre você e sua vontade de conquistar a casa própria, temos uma novidade especial!", "destaque": "A PORTA LARANJA VAI ABRIR NO DIA 12/12!", "texto2": "E ela pode trazer uma oportunidade que você estava esperando para dar o próximo passo rumo à sua casa própria! Fique de olho no seu celular, porque queremos que você esteja preparado(a) para esse momento.", "texto3": "Dia 12/12, a sua oportunidade pode estar do outro lado da Porta Laranja!", "assinatura": "A Band FM abriu a porta. E você não vai querer ficar de fora, né?"}};
+const F = {"abertura": {"kicker": "QUIZ DA BAND FM", "titulo": "Rumo à casa própria", "texto": ["Para começar, seja muito bem-vindo(a) ao <b>QUIZ DA BAND FM!</b>", "Você está participando porque demonstrou interesse em conquistar sua casa própria e chegou a hora de conhecer um pouco mais sobre essa oportunidade!", "Com parcelas a partir de <b>R$ 16 por dia</b>, queremos saber: será que você está preparado(a) para dar esse próximo passo?"], "botao": "Vamos começar?"}, "cpf": {"titulo": "Antes de começar, precisamos de algumas informações para entender melhor o seu momento.", "pergunta": "Conta pra gente quem é você", "consentimento": "Autorizo a consulta do meu CPF em birôs de crédito (como Serasa) e o uso das minhas respostas para análise de financiamento imobiliário e contato da equipe, conforme a LGPD."}, "resposta_cpf": {"sem_restricao": {"titulo": "Tudo certo!", "texto": "Hmmm… você já está quase dando mais um passo rumo à sua casa própria. Temos um bom começo! Agora imagine conquistar uma casa em uma localização estratégica, na Zona Oeste de Vitória da Conquista. Vamos descobrir mais?"}, "com_restricao": {"titulo": "Hmmm… vamos lá!", "texto": "Encontramos um pontinho que precisamos entender melhor. Mas calma, ainda temos muito para descobrir! Enquanto você conhece essa oportunidade, também pode começar a se organizar para realizar o sonho da casa própria. Vamos continuar?"}, "pendente": {"titulo": "Recebemos seus dados!", "texto": "Agora queremos conhecer um pouco mais sobre você e o seu momento. Imagine conquistar uma casa em uma localização estratégica, na Zona Oeste de Vitória da Conquista. Vamos continuar?"}}, "perguntas": {"estado_civil": {"titulo": "Para começar a conhecer melhor sua realidade, conta pra gente:", "pergunta": "Você é casado(a) ou solteiro(a)?", "opcoes": [{"v": "casado", "l": "Casado(a)"}, {"v": "solteiro", "l": "Solteiro(a)"}]}, "compoe_renda": {"titulo": "Sobre a renda da família", "pergunta": "Você pretende juntar sua renda com a do seu esposo ou da sua esposa para conquistar a casa própria?", "opcoes": [{"v": "sim", "l": "Sim, vamos juntar nossas rendas!"}, {"v": "nao", "l": "Não, pretendo utilizar apenas a minha renda."}, {"v": "sem_renda", "l": "Não temos renda."}]}, "renda_casal": {"titulo": "Que legal! Quando duas pessoas sonham juntas, a conquista pode ficar ainda mais perto.", "pergunta": "Qual é a renda total de vocês dois juntos?", "opcoes": [{"v": "Até R$ 2.000", "l": "Até R$ 2.000"}, {"v": "R$ 2.000,01 a R$ 2.500", "l": "De R$ 2.000,01 a R$ 2.500"}, {"v": "R$ 2.500,01 a R$ 3.000", "l": "De R$ 2.500,01 a R$ 3.000"}, {"v": "R$ 3.000,01 a R$ 4.000", "l": "De R$ 3.000,01 a R$ 4.000"}, {"v": "R$ 4.000,01 a R$ 5.000", "l": "De R$ 4.000,01 a R$ 5.000"}, {"v": "R$ 5.000,01 a R$ 6.000", "l": "De R$ 5.000,01 a R$ 6.000"}, {"v": "R$ 6.000,01 a R$ 8.000", "l": "De R$ 6.000,01 a R$ 8.000"}, {"v": "Acima de R$ 8.000", "l": "Acima de R$ 8.000"}]}, "tipo_renda_casal": {"titulo": "Agora queremos entender como vocês recebem essa renda.", "pergunta": "Qual opção representa melhor a realidade do casal?", "opcoes": [{"v": "formal", "l": "Formal", "d": "Os dois possuem renda comprovada, como carteira assinada ou outra forma de comprovação formal."}, {"v": "informal", "l": "Informal", "d": "A renda dos dois vem de trabalhos autônomos ou atividades sem vínculo formal."}, {"v": "mista", "l": "Mista", "d": "Um possui renda formal e o outro trabalha de forma autônoma ou informal."}]}, "fgts_casal": {"titulo": "Sobre o FGTS", "pergunta": "Você ou seu companheiro(a) possui saldo no FGTS que possa ser utilizado na compra do imóvel?", "opcoes": [{"v": "sim", "l": "Sim, temos FGTS."}, {"v": "nao", "l": "Não temos FGTS."}]}, "filhos_casal": {"titulo": "Agora uma perguntinha sobre sua família:", "pergunta": "Vocês têm filhos menores de 18 anos?", "opcoes": [{"v": "sim", "l": "Sim."}, {"v": "nao", "l": "Não."}]}, "renda_ind": {"titulo": "E você, que está nessa jornada por conta própria…", "pergunta": "Qual é a sua renda mensal atualmente?", "opcoes": [{"v": "Até R$ 1.621", "l": "Até R$ 1.621"}, {"v": "R$ 1.621,01 a R$ 2.000", "l": "De R$ 1.621,01 a R$ 2.000"}, {"v": "R$ 2.000,01 a R$ 2.500", "l": "De R$ 2.000,01 a R$ 2.500"}, {"v": "R$ 2.500,01 a R$ 3.000", "l": "De R$ 2.500,01 a R$ 3.000"}, {"v": "R$ 3.000,01 a R$ 4.000", "l": "De R$ 3.000,01 a R$ 4.000"}, {"v": "R$ 4.000,01 a R$ 5.000", "l": "De R$ 4.000,01 a R$ 5.000"}, {"v": "Acima de R$ 5.000", "l": "Acima de R$ 5.000"}]}, "tipo_renda_ind": {"titulo": "Para entendermos melhor sua situação profissional:", "pergunta": "Como você recebe sua renda?", "opcoes": [{"v": "formal", "l": "Formal", "d": "Trabalho com carteira assinada ou tenho outra renda formal."}, {"v": "informal", "l": "Informal", "d": "Trabalho por conta própria, sou autônomo(a) ou não tenho vínculo formal."}, {"v": "mista", "l": "Mista", "d": "Tenho uma renda formal e também uma renda extra informal."}]}, "fgts_ind": {"titulo": "Sobre o FGTS", "pergunta": "Você possui saldo no FGTS que possa ajudar na conquista da sua casa própria?", "opcoes": [{"v": "sim", "l": "Sim, tenho FGTS."}, {"v": "nao", "l": "Não tenho FGTS."}]}, "filhos_ind": {"titulo": "Sobre a sua família", "pergunta": "Você tem filhos menores de 18 anos?", "opcoes": [{"v": "sim", "l": "Sim."}, {"v": "nao", "l": "Não."}]}, "entrada": {"titulo": "E para finalizar, queremos saber mais uma coisinha:", "pergunta": "Você tem algum valor guardado ou disponível para dar de entrada na sua casa própria?", "opcoes": [{"v": "sim", "l": "Sim, tenho um valor disponível."}, {"v": "nao", "l": "Ainda não tenho, mas quero conhecer as possibilidades."}]}}, "respostas": {"casado_sim": "Sonho compartilhado é ainda mais especial! E sabe o que pode deixar essa conquista ainda melhor? As casas têm <b>planta inteligente</b>, com cada espaço pensado para a rotina da sua família.", "casado_nao": "Tudo bem! Cada conquista tem seu próprio caminho. E por falar em espaço, essa oportunidade conta com casas com <b>planta inteligente!</b>", "solteiro": "Quem disse que precisa esperar para conquistar seu próprio cantinho? Essa oportunidade conta com casas com <b>planta inteligente</b>, com o espaço ideal para você começar uma nova fase!", "renda": "Agora vem uma informação que você precisa conhecer: imagine conquistar sua casa própria com <b>parcelas a partir de R$ 460!</b> Já pensou em trocar o aluguel por um lugar para chamar de seu?", "formal": "Ótimo! Sua renda formal pode ajudar na comprovação necessária para a análise do financiamento. E temos mais uma novidade: existe possibilidade de <b>entrada zero</b>, conforme as condições de enquadramento!", "informal": "Trabalha por conta própria? Então vamos entender suas possibilidades! A análise pode considerar diferentes formas de comprovação de renda. E tem mais: o empreendimento conta com casas com <b>planta inteligente!</b>", "mista": "Que bom! Ter diferentes fontes de renda pode ajudar a compor sua capacidade financeira, desde que sejam aceitas na análise. Agora imagine tudo isso em uma casa <b>pertinho de tudo</b> que você precisa!", "fgts_sim": "Olha só! Seu FGTS pode ser um aliado nessa conquista, conforme as regras de utilização. E você ainda pode aproveitar uma oportunidade com possibilidade de <b>entrada zero</b>, dependendo do seu enquadramento!", "fgts_nao": "Não ter FGTS não significa que você precisa desistir do sonho! Existem outras possibilidades de financiamento. Inclusive, essa oportunidade pode contar com <b>entrada zero</b>, conforme as condições disponíveis!", "filhos_sim": "Então você vai gostar de conhecer essa parte! O empreendimento conta com <b>parquinho infantil, brinquedoteca e duas piscinas.</b> Um espaço pensado para aproveitar bons momentos em família!", "filhos_nao": "E se você gosta de aproveitar o tempo livre, olha só o que espera por você: <b>duas piscinas, quadra esportiva, espaço pet e cozinha compartilhada.</b> Tem espaço para curtir do seu jeito!", "entrada_sim": "Que ótimo! Você já tem um valor reservado para começar essa conquista. E sabe o que pode deixar tudo ainda mais interessante? Existe a possibilidade de <b>entrada zero</b>, de acordo com as condições de financiamento!", "entrada_nao": "Então preste bastante atenção nessa oportunidade! Você pode encontrar condições com possibilidade de <b>entrada zero</b>. É uma chance de conhecer caminhos para conquistar sua casa própria mesmo sem ter um valor guardado para começar!"}, "final": {"titulo": "🎉 Você acabou de dar um passo importante!", "texto1": "Ao responder este quiz, você compartilhou algumas informações sobre sua realidade e seu interesse em conquistar a casa própria.<br><br>Com isso, conseguimos conhecer melhor seu perfil e entender quais possibilidades podem fazer sentido para você!<br><br>E sabe o que vem agora?", "destaque": "🧡 A Porta Laranja vai abrir no dia 12/12!", "texto2": "Do outro lado, existe uma oportunidade de conquistar sua casa na Zona Oeste de Vitória da Conquista, com planta inteligente, área de lazer completa e parcelas a partir de R$ 460, conforme as condições aplicáveis.", "texto3": "Fique atento(a)! Você está cada vez mais perto de conhecer essa oportunidade. 🏡", "assinatura": ""}};
 const CFG = window.QUIZ_CONFIG || {};
 const TESTE = !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY;
 if (!CFG.MOSTRAR_PARCELA_460) F.respostas.renda = '';
@@ -275,14 +301,33 @@ F.perguntas.restricao = {
   pergunta: 'Hoje o seu nome tem alguma restrição (está negativado)?',
   opcoes: [{ v: 'nao', l: 'Não, meu nome está limpo.' }, { v: 'sim', l: 'Sim, tenho alguma pendência.' }, { v: 'nao_sei', l: 'Não sei.' }]
 };
-F.perguntas.divida_valor = {
-  titulo: 'Sem problema, isso tem solução!',
-  pergunta: 'Qual é o valor aproximado das suas dívidas hoje?',
-  opcoes: [{ v: 'Até R$ 500', l: 'Até R$ 500' }, { v: 'R$ 500 a R$ 2.000', l: 'De R$ 500 a R$ 2.000' }, { v: 'R$ 2.000 a R$ 5.000', l: 'De R$ 2.000 a R$ 5.000' }, { v: 'Acima de R$ 5.000', l: 'Acima de R$ 5.000' }]
+/* Perguntas extras (gravadas pela função quiz_extra) */
+const EXTRA = ['onde_mora', 'como_conheceu', 'duvida'];
+F.perguntas.onde_mora = {
+  tipo: 'texto', obrigatorio: true,
+  titulo: 'Queremos conhecer um pouquinho mais sobre você e a região onde vive!',
+  pergunta: 'ONDE VOCÊ MORA? 📍',
+  label: 'Em qual bairro ou região você mora atualmente?',
+  placeholder: 'Digite seu bairro ou região',
+  dica: 'Exemplo: Bairro Brasil, Bateias, Urbis 5, Vila Serrana...',
+  max: 120
 };
-const GRADE = ['renda_casal', 'renda_ind', 'divida_valor'];
-const ROTULOS = { restricao: 'Seu CPF', divida_valor: 'Seu CPF', estado_civil: 'Sobre você', compoe_renda: 'Sobre você', renda_casal: 'Renda', renda_ind: 'Renda',
-  tipo_renda_casal: 'Renda', tipo_renda_ind: 'Renda', fgts_casal: 'FGTS', fgts_ind: 'FGTS', filhos_casal: 'Família', filhos_ind: 'Família', entrada: 'Para finalizar' };
+F.perguntas.como_conheceu = {
+  titulo: 'Conta pra gente:',
+  pergunta: 'Como você conheceu essa oportunidade?',
+  opcoes: [{ v: 'panfletagem', l: 'Panfletagem' }, { v: 'abordagem_rua', l: 'Fui abordado(a) na rua' }, { v: 'redes_sociais', l: 'Redes sociais' }, { v: 'band_fm', l: 'Band FM' }, { v: 'outros', l: 'Outros' }]
+};
+F.perguntas.duvida = {
+  tipo: 'texto', obrigatorio: false, area: true,
+  titulo: 'Conta pra gente! Queremos ajudar você a descobrir tudo o que precisa antes da abertura da Porta Laranja. 🚪',
+  pergunta: 'Tem alguma informação sobre a casa, localização, condições de pagamento ou área de lazer que você gostaria de saber e que ainda não apareceu por aqui?',
+  label: 'Sua pergunta (opcional)',
+  placeholder: 'Escreva aqui o que você gostaria de saber...',
+  max: 1000
+};
+const GRADE = ['renda_casal', 'renda_ind'];
+const ROTULOS = { restricao: 'Seu CPF', estado_civil: 'Sobre você', compoe_renda: 'Sobre você', renda_casal: 'Renda', renda_ind: 'Renda',
+  tipo_renda_casal: 'Renda', tipo_renda_ind: 'Renda', fgts_casal: 'FGTS', fgts_ind: 'FGTS', filhos_casal: 'Família', filhos_ind: 'Família', entrada: 'Quase lá', como_conheceu: 'Quase lá', onde_mora: 'Sobre você', duvida: 'Para finalizar' };
 
 const $ = s => document.querySelector(s);
 const telas = {}; document.querySelectorAll('.tela').forEach(t => telas[t.dataset.tela] = t);
@@ -301,11 +346,12 @@ $('#c-titulo').textContent = F.cpf.titulo;
 $('#c-pergunta').textContent = F.cpf.pergunta;
 $('#c-cons').textContent = F.cpf.consentimento;
 $('#f-titulo').textContent = F.final.titulo;
-$('#f-t1').textContent = F.final.texto1;
+$('#f-t1').innerHTML = F.final.texto1;
 $('#f-dest').textContent = F.final.destaque;
 $('#f-t2').textContent = F.final.texto2;
 $('#f-t3').textContent = F.final.texto3;
 $('#f-ass').textContent = F.final.assinatura;
+if (!F.final.assinatura) $('#f-ass').classList.add('hide');
 if (TESTE) { const b = document.createElement('div'); b.className = 'teste'; b.textContent = 'MODO TESTE · respostas não são salvas'; document.body.appendChild(b); }
 
 /* ---------- caminho ---------- */
@@ -315,23 +361,25 @@ function proximo(id) {
   const suf = casal ? '_casal' : '_ind';
   switch (id) {
     case 'cpf': return { prox: 'restricao' };
-    case 'restricao': return r.restricao === 'sim' ? { prox: 'divida_valor' } : { fb: 'cpf', depois: 'estado_civil' };
-    case 'divida_valor': return { fb: 'cpf', depois: 'estado_civil' };
+    case 'restricao': return { fb: 'cpf', depois: 'estado_civil' };
     case 'estado_civil': return r.estado_civil === 'casado' ? { prox: 'compoe_renda' } : { fb: 'solteiro', depois: 'renda_ind' };
     case 'compoe_renda':
-      if (r.compoe_renda === 'sem_renda') return { prox: 'final' };
+      if (r.compoe_renda === 'sem_renda') return { prox: 'onde_mora' };
       return r.compoe_renda === 'sim' ? { fb: 'casado_sim', depois: 'renda_casal' } : { fb: 'casado_nao', depois: 'renda_ind' };
     case 'renda_casal': case 'renda_ind': return { fb: F.respostas.renda ? 'renda' : null, depois: 'tipo_renda' + suf };
     case 'tipo_renda_casal': case 'tipo_renda_ind': return { fb: r[id], depois: r[id] === 'informal' ? 'filhos' + suf : 'fgts' + suf };
     case 'fgts_casal': case 'fgts_ind': return { fb: 'fgts_' + r[id], depois: 'filhos' + suf };
     case 'filhos_casal': case 'filhos_ind': return { fb: 'filhos_' + r[id], depois: 'entrada' };
-    case 'entrada': return { fb: 'entrada_' + r.entrada, depois: 'final' };
+    case 'entrada': return { fb: 'entrada_' + r.entrada, depois: 'onde_mora' };
+    case 'onde_mora': return { prox: 'como_conheceu' };
+    case 'como_conheceu': return { prox: 'duvida' };
+    case 'duvida': return { prox: 'final' };
   }
   return { prox: 'final' };
 }
 function totalPassos() {
   const r = S.resp;
-  let n = 2 + (r.restricao === 'sim' ? 1 : 0); // dados + restrição (+ valor)
+  let n = 2 + 3; // dados + restrição + (onde mora, como conheceu, dúvida)
   n += 1; // estado civil
   if (r.estado_civil === 'casado') { n += 1; if (r.compoe_renda === 'sem_renda') return n; }
   n += 4; // renda, tipo, filhos, entrada
@@ -363,6 +411,7 @@ function vai(id, opts = {}) {
   if (id === 'final') return concluir();
   if (id === 'cpf') { mostra('cpf'); progresso('cpf'); setTimeout(() => $('#nome').focus({ preventScroll: true }), 380); return; }
   const q = F.perguntas[id];
+  if (q.tipo === 'texto') return mostraTexto(id, q);
   $('#q-rot').textContent = ROTULOS[id] || '';
   $('#q-titulo').textContent = q.titulo;
   $('#q-pergunta').textContent = q.pergunta;
@@ -401,8 +450,9 @@ async function escolhe(id, v, btn) {
   btn.classList.add('sel');
   S.resp[id] = v;
   if (id === 'estado_civil' && v === 'solteiro') delete S.resp.compoe_renda;
-  if (id === 'restricao' && v !== 'sim') delete S.resp.divida_valor;
-  const ok = await api('quiz_responder', { p_token: S.token, p_pergunta: id, p_valor: v }, '#erro-q');
+  const ok = EXTRA.includes(id)
+    ? await api('quiz_extra', { p_token: S.token, p_campo: id, p_valor: v }, '#erro-q')
+    : await api('quiz_responder', { p_token: S.token, p_pergunta: id, p_valor: v }, '#erro-q');
   if (!ok) return;
   const n = proximo(id);
   setTimeout(() => n.fb ? resposta(n.fb, n.depois) : vai(n.depois || n.prox), 220);
@@ -416,6 +466,39 @@ $('#voltar').onclick = () => {
   else vai(ant.id);
 };
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => vai(b.dataset.ir));
+
+/* ---------- perguntas abertas ---------- */
+function mostraTexto(id, q) {
+  $('#t-rot').textContent = ROTULOS[id] || '';
+  $('#t-titulo').textContent = q.titulo;
+  $('#t-pergunta').textContent = q.pergunta;
+  $('#t-label').textContent = q.label;
+  const box = $('#t-box'); box.innerHTML = '';
+  const el = document.createElement(q.area ? 'textarea' : 'input');
+  el.id = 't-campo'; el.maxLength = q.max; el.placeholder = q.placeholder; el.autocomplete = 'off';
+  if (q.area) el.rows = 5;
+  el.value = S.resp[id] || '';
+  el.addEventListener('input', () => erroCampo('texto', ''));
+  box.appendChild(el);
+  $('#t-dica').textContent = q.dica || ''; $('#t-dica').classList.toggle('hide', !q.dica);
+  erroCampo('texto', '');
+  $('#erro-t').classList.remove('on');
+  $('#t-btn-txt').textContent = q.obrigatorio ? 'Continuar' : 'Enviar e finalizar';
+  $('#t-pular').classList.toggle('hide', !!q.obrigatorio);
+  $('#ft').onsubmit = e => { e.preventDefault(); enviaTexto(id, q, el.value.trim().replace(/\s+/g, ' ')); };
+  $('#t-pular').onclick = () => enviaTexto(id, q, '');
+  mostra('texto'); progresso('texto');
+  setTimeout(() => el.focus({ preventScroll: true }), 380);
+}
+async function enviaTexto(id, q, v) {
+  if (q.obrigatorio && v.length < 2) { erroCampo('texto', 'Conta pra gente o bairro ou a região.'); return; }
+  const b = $('#t-btn'); b.disabled = true;
+  S.resp[id] = v;
+  const ok = v ? await api('quiz_extra', { p_token: S.token, p_campo: id, p_valor: v }, '#erro-t') : true;
+  b.disabled = false;
+  if (!ok) return;
+  vai(proximo(id).prox);
+}
 
 /* ---------- Supabase ---------- */
 async function api(fn, dados, erroSel) {
